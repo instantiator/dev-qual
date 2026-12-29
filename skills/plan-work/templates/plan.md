@@ -1,5 +1,6 @@
 ---
 status: active
+ticket: <address of the plan on its ticket; leave this line out if the project has no ticket system>
 ---
 
 # Plan: <title>
@@ -7,6 +8,20 @@ status: active
 - **Branch:** `<branch>`
 - **Commits:** <one per stage | one for the whole plan | none: the user commits>
 - **Orchestrator:** <model>. Sub-agent tiers: <e.g. Mid = …, Fast = …, or "none: single model">
+
+## Progress
+
+<Every stage, and the steps in it. Tick each one as it's finished, so that this block alone shows how far the work has got.>
+
+- [ ] **Stage 1: <name>**
+  - [ ] <step>
+  - [ ] <step>
+  - [ ] Tests added
+  - [ ] Gate passed and committed
+- [ ] **Stage N: Documentation and wrap-up**
+  - [ ] Comprehensive checks pass
+  - [ ] Documents updated
+  - [ ] Outstanding work reviewed
 
 ## Context
 
@@ -24,10 +39,6 @@ status: active
 - <Existing helpers, scripts, and skills to reuse, with paths.>
 
 ## Stages
-
-- [ ] Stage 1: <name>
-- [ ] Stage 2: <name>
-- [ ] Stage N: Documentation and wrap-up
 
 ### Stage 1: <name> (<tier>)
 

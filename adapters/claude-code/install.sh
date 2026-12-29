@@ -35,6 +35,7 @@ done
 if [ "$USER_SCOPE" = 1 ]; then
   SCOPE="user"
   SKILLS_DIR="$HOME/.claude/skills"
+  SKILLS_SRC="$REPO/skills"
   CLAUDE_MD="$HOME/.claude/CLAUDE.md"
   SETTINGS="$HOME/.claude/settings.json"
   CMD_BASE="bash $REPO/scripts/agent-hook.sh"
@@ -47,6 +48,12 @@ else
   CLAUDE_MD="$PROJECT/CLAUDE.md"
   SETTINGS="$PROJECT/.claude/settings.json"
   CHECKOUT_REL="${REPO#"$PROJECT"/}"
+  # Projects commit their skill links, so they must also work in other clones
+  if [ "$CHECKOUT_REL" != "$REPO" ]; then
+    SKILLS_SRC="../../$CHECKOUT_REL/skills"
+  else
+    SKILLS_SRC="$REPO/skills" # the checkout is outside the project
+  fi
   # Literal $CLAUDE_PROJECT_DIR — expanded by Claude Code at runtime, not here.
   # shellcheck disable=SC2016 # $CLAUDE_PROJECT_DIR is literal, expanded by Claude Code at runtime
   CMD_BASE='bash "$CLAUDE_PROJECT_DIR"/'"$CHECKOUT_REL"'/scripts/agent-hook.sh'
@@ -130,7 +137,7 @@ if [ "$REMOVE" = 1 ]; then
     for link in "$SKILLS_DIR"/*; do
       [ -L "$link" ] || continue
       case "$(readlink "$link")" in
-        "$REPO"/*) rm -f "$link" ;;
+        "$REPO"/* | "$SKILLS_SRC"/*) rm -f "$link" ;;
       esac
     done
   fi
@@ -145,7 +152,7 @@ mkdir -p "$SKILLS_DIR"
 COUNT=0
 for skill in "$REPO"/skills/*/; do
   name="$(basename "$skill")"
-  ln -sfn "$skill" "$SKILLS_DIR/$name"
+  ln -sfn "$SKILLS_SRC/$name" "$SKILLS_DIR/$name"
   COUNT=$((COUNT + 1))
 done
 echo "Linked $COUNT skills into $SKILLS_DIR"

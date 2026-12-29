@@ -48,6 +48,10 @@ assert_file "$PROJ1/.claude/skills/adr" ".claude/skills/adr symlink exists"
 if [ -L "$PROJ1/.claude/skills/adr" ]; then PASS_COUNT=$((PASS_COUNT + 1)); else
   echo "FAIL: adr skill is a symlink" >&2; FAIL_COUNT=$((FAIL_COUNT + 1))
 fi
+for link in "$PROJ1"/.claude/skills/*; do
+  assert_eq "../../dev-qual/skills/$(basename "$link")" "$(readlink "$link")" "project scope: $(basename "$link") link is relative"
+  assert_file "$link/SKILL.md" "project scope: $(basename "$link") link resolves"
+done
 assert_eq 3 "$(grep -c 'agent-hook.sh' "$PROJ1/.claude/settings.json")" "three agent-hook.sh commands in settings.json"
 # shellcheck disable=SC2016 # literal text to search for, not an expansion
 assert_contains "$(cat "$PROJ1/.claude/settings.json")" '$CLAUDE_PROJECT_DIR' "hook commands use \$CLAUDE_PROJECT_DIR"
@@ -156,6 +160,22 @@ assert_absent "$HOME6/.claude/skills/adr" "remove (claude, user): adr symlink re
 
 env -u XDG_CONFIG_HOME HOME="$HOME6" bash "$REPO_ROOT/adapters/opencode/install.sh" --user --remove
 assert_absent "$OPENCODE_AGENTS6" "remove (opencode, user): AGENTS.md removed entirely (both blocks were the whole file)"
+
+# --- 8b. re-installing makes older, absolute links relative; --remove drops either form ---
+PROJ8="$(cd "$(mk_tmp_project)" && pwd)" # as the installer writes it
+mkdir -p "$PROJ8/.claude/skills"
+ln -s "$PROJ8/dev-qual/skills/adr/" "$PROJ8/.claude/skills/adr"
+bash "$PROJ8/dev-qual/adapters/claude-code/install.sh" --project "$PROJ8" --yes >/dev/null
+assert_eq "../../dev-qual/skills/adr" "$(readlink "$PROJ8/.claude/skills/adr")" "re-install: absolute link becomes relative"
+ln -sfn "$PROJ8/dev-qual/skills/adr/" "$PROJ8/.claude/skills/adr"
+ln -s ../../elsewhere "$PROJ8/.claude/skills/unrelated"
+bash "$PROJ8/dev-qual/adapters/claude-code/install.sh" --project "$PROJ8" --remove >/dev/null
+assert_eq "unrelated" "$(ls "$PROJ8/.claude/skills")" "remove: both forms of link go, and other links stay"
+
+# A checkout outside the project has no path that would work in another clone
+PROJ9="$(mk_tmp_repo)"
+bash "$REPO_ROOT/adapters/claude-code/install.sh" --project "$PROJ9" --yes >/dev/null
+assert_eq "$REPO_ROOT/skills/adr" "$(readlink "$PROJ9/.claude/skills/adr")" "checkout outside the project: absolute link"
 
 # --- 9. agent-hook.sh post-edit ---
 HOOKREPO="$(mk_tmp_repo)"
