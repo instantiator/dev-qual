@@ -120,7 +120,7 @@ assert_contains "$OUT8" "Stage 2" "plan-status: lists the unchecked stage"
 GLOBPLAN="$(mk_tmp_repo)"
 mkdir -p "$GLOBPLAN/docs/prompts/phase 04 - x"
 printf '%s\n' '# A plan with no frontmatter' '### - [x] 1. Done stage' \
-  '### - [ ] 2. Heading stage still open' \
+  '### - [ ] 2. Heading stage still open' '  - [x] Done step' '  - [ ] Step still open' \
   >"$GLOBPLAN/docs/prompts/phase 04 - x/001.01.01.plan - thing.md"
 printf '%s\n' "- [ ] a prompt's checklist, not a plan" \
   >"$GLOBPLAN/docs/prompts/phase 04 - x/001.01.00.prompt - thing.md"
@@ -129,6 +129,8 @@ CODE=0
 OUT9="$(bash "$REPO_ROOT/scripts/plan-status.sh" --project "$GLOBPLAN")" || CODE=$?
 assert_eq 1 "$CODE" "plan-status: PLANS_GLOB plan with an open stage exits 1"
 assert_contains "$OUT9" "Heading stage still open" "plan-status: lists a heading-style stage"
+assert_contains "$OUT9" "Step still open" "plan-status: lists a stage's open step"
+assert_not_contains "$OUT9" "Done step" "plan-status: ticked step not listed"
 assert_not_contains "$OUT9" "Done stage" "plan-status: ticked heading stage not listed"
 assert_not_contains "$OUT9" "not a plan" "plan-status: files outside PLANS_GLOB ignored"
 

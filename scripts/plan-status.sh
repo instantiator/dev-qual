@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Reports unfinished stages of every active plan. Plans are the files
+# Reports unfinished stages and steps of every active plan. Plans are the files
 # matching PLANS_GLOB (relative to the project; from the environment, else
 # the project's .dev-qual.env, else docs/plans/*.md). A plan with YAML
 # frontmatter is active when it has `status: active`; a plan without
-# frontmatter is always active. An unfinished stage is a `- [ ]` line,
-# optionally as a markdown heading (`### - [ ] 2. ...`).
+# frontmatter is always active. An unfinished stage or step is a `- [ ]`
+# line, indented or not, optionally as a markdown heading (`### - [ ] 2. ...`).
 #
 # Usage: plan-status.sh [--project <dir>]
 #   --project <dir>  project directory (default: its git toplevel, or cwd)
-# Exit code: 1 if any unchecked stage was printed, else 0.
+# Exit code: 1 if anything unchecked was printed, else 0.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
